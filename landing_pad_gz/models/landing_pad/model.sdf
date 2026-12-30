@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="landing_pad">
+    <static>false</static>
+    <link name="pad_link">
+      <pose>0 0 0 0 0 0</pose>
+      <gravity>false</gravity>
+      <velocity_decay>
+        <linear>0</linear>
+        <angular>1.0</angular>
+      </velocity_decay>
+      <inertial>
+        <mass>10000</mass>
+        <inertia>
+          <ixx>3341.67</ixx>
+          <iyy>3341.67</iyy>
+          <izz>6666.67</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+
+      <collision name="pad_collision">
+        <geometry>
+          <box>
+            <size>2 2 0.1</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>3.0</mu>
+              <mu2>3.0</mu2>
+            </ode>
+            <torsional>
+              <coefficient>1.0</coefficient>
+            </torsional>
+          </friction>
+        </surface>
+      </collision>
+
+      <visual name="pad_deck_visual">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <box>
+            <size>2 2 0.1</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.18 0.18 0.20 1</ambient>
+          <diffuse>0.22 0.22 0.25 1</diffuse>
+          <specular>0.0 0.0 0.0 1</specular>
+        </material>
+      </visual>
+
+      <!--
+        Nested ArUco marker plate (512x512 DICT_4X4_50):
+          - Plate size: 1.80 m x 1.80 m (leaves 0.10 m dark border on 2.0 m pad)
+          - Outer marker ID 0: 1.589 m side length (high-altitude lock)
+          - Inner marker ID 1: 0.338 m side length (close-range lock)
+        Mounted 2 mm above deck top (local z = 0.052) so zero z-fighting.
+      -->
+      <visual name="aruco_marker_visual">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.052 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.80 1.80 0.002</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1.0 1.0 1.0 1</ambient>
+          <diffuse>1.0 1.0 1.0 1</diffuse>
+          <specular>0.0 0.0 0.0 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://landing_pad/textures/aruco_nested.png</albedo_map>
+              <roughness>1.0</roughness>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+
+    <plugin
+      filename="gz-sim-velocity-control-system"
+      name="gz::sim::systems::VelocityControl">
+      <topic>/model/landing_pad/cmd_vel</topic>
+      <initial_linear>0 0 0</initial_linear>
+      <initial_angular>0 0 0</initial_angular>
+    </plugin>
+
+    <plugin
+      filename="gz-sim-odometry-publisher-system"
+      name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>landing_pad/odom</odom_frame>
+      <robot_base_frame>landing_pad/pad_link</robot_base_frame>
+      <odom_topic>/model/landing_pad/odometry</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </model>
+</sdf>
